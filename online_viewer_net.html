@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Cookie Clicker Test Multiplayer</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: Arial;
+      background: #f7e7c6;
+    }
+    #cookie {
+      font-size: 100px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    button {
+      padding: 10px 15px;
+      margin: 5px;
+      cursor: pointer;
+    }
+    #adminPanel {
+      background: #ffcccc;
+      padding: 10px;
+      display: none;
+      margin-top: 10px;
+    }
+    #leaderboard {
+      background: #ffffffaa;
+      margin: 20px auto;
+      padding: 10px;
+      width: 300px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🌍 Test Multiplayer Cookie Clicker</h1>
+<h2 id="counter">Cookies: 0</h2>
+<h3 id="eventText">No active event</h3>
+
+<div id="cookie">🍪</div>
+
+<br>
+
+<button onclick="triggerEvent()">🎉 Trigger Global Event</button>
+<button onclick="adminLogin()">👑 Admin Login</button>
+
+<div id="adminPanel">
+  <button onclick="addGlobalCookies()">+50,000 Cookies</button>
+</div>
+
+<div id="leaderboard">
+  <h3>🏆 Fake Leaderboard</h3>
+  <ol id="leaderList"></ol>
+</div>
+
+<script>
+let cookies = 0;
+let clickPower = 1;
+let isAdmin = false;
+
+// Simulate other players
+let players = {
+  "Alice": 5000,
+  "Bob": 3000,
+  "Charlie": 1000
+};
+
+function updateDisplay() {
+  document.getElementById("counter").innerText = "Cookies: " + cookies;
+  updateLeaderboard();
+}
+
+function updateLeaderboard() {
+  let board = {...players};
+  if (isAdmin) {
+    board["YOU (ADMIN)"] = cookies;
+  } else {
+    board["YOU"] = cookies;
+  }
+
+  let sorted = Object.entries(board).sort((a,b)=> b[1]-a[1]);
+
+  let list = document.getElementById("leaderList");
+  list.innerHTML = "";
+  sorted.forEach(player=>{
+    let li = document.createElement("li");
+    li.innerText = player[0] + " - " + player[1] + " cookies";
+    list.appendChild(li);
+  });
+}
+
+// Click cookie
+document.getElementById("cookie").onclick = function() {
+  cookies += clickPower;
+  updateDisplay();
+};
+
+// Global events
+function triggerEvent() {
+  let random = Math.floor(Math.random()*3);
+  let event;
+  if (random === 0) event = "⚡ DOUBLE COOKIES FOR 10 SECONDS!";
+  if (random === 1) {
+    event = "🔥 +10,000 COOKIES!";
+    cookies += 10000;
+  }
+  if (random === 2) event = "💥 COOKIE STORM!";
+  document.getElementById("eventText").innerText = event;
+  updateDisplay();
+
+  if (random === 0) {
+    let oldPower = clickPower;
+    clickPower *= 2;
+    setTimeout(()=>{ clickPower = oldPower; document.getElementById("eventText").innerText = "Event ended"; }, 10000);
+  }
+}
+
+// Admin login
+function adminLogin() {
+  let pass = prompt("Enter Admin Password:");
+  if (pass === "ultracookie123") {
+    isAdmin = true;
+    document.getElementById("adminPanel").style.display = "block";
+    alert("Admin mode activated 😈");
+    updateLeaderboard();
+  } else {
+    alert("Wrong password!");
+  }
+}
+
+function addGlobalCookies() {
+  cookies += 50000;
+  updateDisplay();
+}
+
+updateDisplay();
+</script>
+
+</body>
+</html>
